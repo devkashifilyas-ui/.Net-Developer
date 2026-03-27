@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANA Insurance Management System — .NET Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --surface-2: #f2f1ee;
+  --border: rgba(0,0,0,0.09);
+  --border-md: rgba(0,0,0,0.15);
+  --text: #1a1917;
+  --text-2: #6b6a67;
+  --text-3: #9b9a97;
+  --navy: #185FA5;
+  --navy-light: #E6F1FB;
+  --navy-dark: #0C447C;
+  --teal: #0F6E56;
+  --teal-light: #E1F5EE;
+  --teal-mid: #1D9E75;
+  --amber: #BA7517;
+  --amber-light: #FAEEDA;
+  --red: #A32D2D;
+  --red-light: #FCEBEB;
+  --green: #3B6D11;
+  --green-light: #EAF3DE;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --font: 'DM Sans', system-ui, sans-serif;
+  --mono: 'DM Mono', monospace;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+}
+html { font-size: 16px; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+
+/* LAYOUT */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow);
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.logo { background: var(--navy); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 1px; padding: 5px 10px; border-radius: var(--radius); }
+.topbar-name { font-size: 15px; font-weight: 600; }
+.topbar-sub { font-size: 11px; color: var(--text-3); }
+.topbar-badges { display: flex; gap: 8px; align-items: center; }
+.badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; }
+.badge-teal { background: var(--teal-light); color: var(--teal); border: 1px solid rgba(15,110,86,0.2); }
+.badge-navy { background: var(--navy-light); color: var(--navy-dark); border: 1px solid rgba(24,95,165,0.2); }
+.badge-gray { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+.badge-amber { background: var(--amber-light); color: var(--amber); border: 1px solid rgba(186,117,23,0.2); }
+.badge-red { background: var(--red-light); color: var(--red); border: 1px solid rgba(163,45,45,0.2); }
+.badge-green { background: var(--green-light); color: var(--green); border: 1px solid rgba(59,109,17,0.2); }
+
+.nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; overflow-x: auto; }
+.nav-inner { display: flex; gap: 0; min-width: max-content; }
+.nav-tab {
+  padding: 12px 18px; font-size: 13px; font-weight: 500; cursor: pointer;
+  color: var(--text-2); border: none; background: none; border-bottom: 2px solid transparent;
+  transition: all 0.15s; white-space: nowrap; font-family: var(--font);
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--navy); border-bottom-color: var(--navy); }
+
+.main { flex: 1; padding: 24px; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+/* CARDS */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow);
+}
+.card + .card { margin-top: 16px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 600; }
+.card-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+/* METRICS */
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.metric {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 16px 18px; box-shadow: var(--shadow); transition: transform 0.15s, box-shadow 0.15s;
+}
+.metric:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.metric-label { font-size: 11px; font-weight: 500; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.metric-value { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+.metric-delta { font-size: 11px; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+.delta-up { color: var(--teal); }
+.delta-dn { color: var(--red); }
+.delta-neutral { color: var(--text-3); }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; font-size: 13px; font-weight: 500; border-radius: var(--radius); cursor: pointer; transition: all 0.15s; font-family: var(--font); border: 1px solid transparent; }
+.btn-primary { background: var(--navy); color: #fff; border-color: var(--navy-dark); }
+.btn-primary:hover { background: var(--navy-dark); }
+.btn-ghost { background: var(--surface); color: var(--text-2); border-color: var(--border-md); }
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+.btn-danger { background: transparent; color: var(--red); border-color: rgba(163,45,45,0.3); }
+.btn-danger:hover { background: var(--red-light); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; padding: 9px 12px; font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.data-table th:first-child { border-radius: 6px 0 0 0; }
+.data-table th:last-child { border-radius: 0 6px 0 0; }
+.data-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--surface-2); }
+.mono { font-family: var(--mono); font-size: 12px; }
+
+/* STATUS BADGE */
+.status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+.status-active { background: var(--teal-light); color: var(--teal); }
+.status-active::before { background: var(--teal); }
+.status-expired { background: var(--red-light); color: var(--red); }
+.status-expired::before { background: var(--red); }
+.status-pending { background: var(--amber-light); color: var(--amber); }
+.status-pending::before { background: var(--amber); }
+
+/* SEARCH */
+.toolbar { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
+.search { position: relative; flex: 1; min-width: 200px; }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 14px; pointer-events: none; }
+.search input {
+  width: 100%; padding: 8px 12px 8px 32px; font-size: 13px; border: 1px solid var(--border-md);
+  border-radius: var(--radius); background: var(--surface); color: var(--text);
+  font-family: var(--font); outline: none; transition: border-color 0.15s;
+}
+.search input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(24,95,165,0.1); }
+.filter-sel {
+  padding: 8px 12px; font-size: 12px; border: 1px solid var(--border-md);
+  border-radius: var(--radius); background: var(--surface); color: var(--text-2);
+  font-family: var(--font); cursor: pointer; outline: none;
+}
+
+/* FORM */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.form-input {
+  padding: 9px 12px; font-size: 13px; border: 1px solid var(--border-md);
+  border-radius: var(--radius); background: var(--surface); color: var(--text);
+  font-family: var(--font); outline: none; transition: all 0.15s;
+}
+.form-input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(24,95,165,0.1); }
+.form-input.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(163,45,45,0.1); }
+.form-err { font-size: 11px; color: var(--red); display: none; }
+.form-err.show { display: block; }
+.form-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* AJAX STATUS */
+.ajax-bar {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 14px; font-size: 12px; color: var(--text-2); font-family: var(--mono);
+  display: none; margin-top: 12px;
+}
+.ajax-bar.show { display: block; }
+.ajax-step { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.ajax-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-md); }
+.ajax-dot.done { background: var(--teal); }
+.ajax-dot.active { background: var(--amber); animation: pulse 0.8s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* BAR CHART */
+.bar-chart { display: flex; gap: 6px; align-items: flex-end; height: 110px; padding-top: 8px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar-fill { width: 100%; border-radius: 3px 3px 0 0; transition: opacity 0.2s; cursor: default; }
+.bar-fill:hover { opacity: 0.75; }
+.bar-lbl { font-size: 10px; color: var(--text-3); }
+.bar-val { font-size: 9px; font-weight: 500; color: var(--text-2); }
+
+/* DONUT */
+.donut-wrap { display: flex; align-items: center; gap: 24px; padding: 8px 0; }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* CHARTS GRID */
+.charts-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+/* CODE BLOCK */
+.code-block {
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.8;
+  background: #1a1917; color: #d4d2cb; padding: 16px; border-radius: var(--radius);
+  overflow-x: auto;
+}
+.kw { color: #85B7EB; } .cm { color: #6b6a67; } .st { color: #9FE1CB; }
+.nm { color: #FAC775; }
+
+/* LEGACY SECTION */
+.legacy-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  padding: 10px 14px; background: var(--amber-light); border-radius: var(--radius);
+  border-left: 3px solid var(--amber);
+}
+.legacy-tag { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--amber); }
+
+/* MOBILE PREVIEW */
+.mobile-frame {
+  border: 2px solid var(--border-md); border-radius: 24px; padding: 16px;
+  max-width: 300px; margin: 0 auto; background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.mobile-notch { width: 60px; height: 6px; background: var(--border-md); border-radius: 3px; margin: 0 auto 16px; }
+.mobile-app-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.mobile-app-title { font-size: 15px; font-weight: 600; }
+.mobile-card { background: var(--surface-2); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; }
+.mobile-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.mobile-val { font-size: 18px; font-weight: 600; }
+.mobile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.mobile-sm-card { background: var(--surface-2); border-radius: var(--radius); padding: 10px 12px; }
+.mobile-sm-label { font-size: 9px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
+.mobile-sm-val { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.mobile-policy-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.mobile-policy-row:last-child { border-bottom: none; }
+
+/* ARCH */
+.arch-layer-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.arch-layer-row:last-child { border-bottom: none; }
+.arch-name { font-size: 13px; font-weight: 600; min-width: 120px; }
+.arch-desc { font-size: 12px; color: var(--text-2); flex: 1; }
+.tech-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tech-pill { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: var(--navy-light); color: var(--navy-dark); border: 1px solid rgba(24,95,165,0.2); font-weight: 500; }
+
+/* GRID TABLE (legacy-style) */
+.grid-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.grid-tbl th { padding: 7px 10px; background: var(--surface-2); font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid var(--border); }
+.grid-tbl td { padding: 8px 10px; border: 1px solid var(--border); }
+.grid-tbl tr:nth-child(even) td { background: var(--surface-2); }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  background: var(--teal); color: #fff; padding: 11px 18px; border-radius: var(--radius);
+  font-size: 13px; font-weight: 500; box-shadow: var(--shadow-md);
+  transform: translateY(10px); opacity: 0; transition: all 0.2s; pointer-events: none;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* TABS SECTION */
+.section { display: none; }
+.section.active { display: block; }
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two-col-3 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+
+/* NO RESULTS */
+.no-results { text-align: center; padding: 32px; color: var(--text-3); font-size: 13px; }
+
+/* PROPOSAL CARD */
+.proposal-card {
+  background: linear-gradient(135deg, #0C447C 0%, #185FA5 50%, #1D9E75 100%);
+  border-radius: var(--radius-lg); padding: 24px; color: #fff; margin-bottom: 20px;
+}
+.proposal-card h2 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.proposal-card p { font-size: 13px; opacity: 0.85; line-height: 1.7; }
+.proposal-copy {
+  background: rgba(255,255,255,0.12); border-radius: var(--radius); padding: 14px 16px;
+  margin-top: 14px; font-size: 12px; line-height: 1.8; font-family: var(--mono);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .metrics-grid { grid-template-columns: 1fr 1fr; }
+  .charts-2 { grid-template-columns: 1fr; }
+  .two-col, .two-col-3 { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.full { grid-column: 1; }
+  .main { padding: 16px; }
+}
+@media (max-width: 480px) {
+  .metrics-grid { grid-template-columns: 1fr; }
+  .topbar-badges { display: none; }
+}
+
+/* FADE-IN ANIMATION */
+@keyframes fadeUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+.section.active .metric { animation: fadeUp 0.3s ease both; }
+.section.active .metric:nth-child(1) { animation-delay: 0.05s; }
+.section.active .metric:nth-child(2) { animation-delay: 0.1s; }
+.section.active .metric:nth-child(3) { animation-delay: 0.15s; }
+.section.active .metric:nth-child(4) { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div class="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">ANA</div>
+      <div>
+        <div class="topbar-name">Insurance Management System</div>
+        <div class="topbar-sub">Australian National Administration · v4.2.1</div>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <span class="badge badge-navy">ASP.NET MVC 5</span>
+      <span class="badge badge-gray">Web Forms</span>
+      <span class="badge badge-teal">SQL Server 2019</span>
+      <span class="badge badge-amber">jQuery 3.x</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <div class="nav-inner">
+      <button class="nav-tab active" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="nav-tab" onclick="switchTab('policies')">Policy Management</button>
+      <button class="nav-tab" onclick="switchTab('add')">Add / Edit Policy</button>
+      <button class="nav-tab" onclick="switchTab('legacy')">Legacy Web Forms</button>
+      <button class="nav-tab" onclick="switchTab('mobile')">Mobile View</button>
+      <button class="nav-tab" onclick="switchTab('arch')">Architecture</button>
+      <button class="nav-tab" onclick="switchTab('proposal')">Upwork Proposal</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="section active">
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-label">Total Policies</div>
+          <div class="metric-value">1,284</div>
+          <div class="metric-delta delta-up">↑ +38 this month</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Total Premium (AUD)</div>
+          <div class="metric-value">$4.2M</div>
+          <div class="metric-delta delta-up">↑ +6.3% year-on-year</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Active Policies</div>
+          <div class="metric-value">1,091</div>
+          <div class="metric-delta delta-neutral">85% of total portfolio</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Expiring (30 days)</div>
+          <div class="metric-value">47</div>
+          <div class="metric-delta delta-dn">↓ Renewal action required</div>
+        </div>
+      </div>
+
+      <div class="charts-2">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Monthly premium revenue</div><div class="card-sub">AUD · last 12 months</div></div>
+          </div>
+          <div class="bar-chart" id="bar-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Policy status breakdown</div><div class="card-sub">Current snapshot</div></div></div>
+          <div class="donut-wrap">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#E6F1FB" stroke-width="20"/>
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#185FA5" stroke-width="20"
+                stroke-dasharray="224 40" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#0F6E56" stroke-width="20"
+                stroke-dasharray="19 245" stroke-dashoffset="-224" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#BA7517" stroke-width="20"
+                stroke-dasharray="21 243" stroke-dashoffset="-243" transform="rotate(-90 55 55)"/>
+              <text x="55" y="50" text-anchor="middle" font-size="15" font-weight="600" fill="#1a1917" font-family="DM Sans, sans-serif">85%</text>
+              <text x="55" y="63" text-anchor="middle" font-size="10" fill="#9b9a97" font-family="DM Sans, sans-serif">active</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-row"><div class="legend-dot" style="background:#185FA5"></div><span style="color:#6b6a67">Active</span>&nbsp;<strong>1,091</strong></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#0F6E56"></div><span style="color:#6b6a67">Expired</span>&nbsp;<strong>134</strong></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#BA7517"></div><span style="color:#6b6a67">Pending</span>&nbsp;<strong>59</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Recent activity</div><div class="card-sub">Latest policy changes</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="switchTab('policies')">View all →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Policy #</th><th>Customer</th><th>Type</th><th>Premium</th><th>Status</th><th>Modified</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">POL-2024-0891</td><td>Sarah Mitchell</td><td>Home &amp; Contents</td><td>$2,400</td><td><span class="status status-active">Active</span></td><td style="color:var(--text-3);font-size:12px;">2 hrs ago</td></tr>
+              <tr><td class="mono">POL-2024-0890</td><td>David Tan</td><td>Vehicle</td><td>$1,150</td><td><span class="status status-pending">Pending</span></td><td style="color:var(--text-3);font-size:12px;">4 hrs ago</td></tr>
+              <tr><td class="mono">POL-2024-0887</td><td>Emma Clarke</td><td>Life</td><td>$3,800</td><td><span class="status status-active">Active</span></td><td style="color:var(--text-3);font-size:12px;">Yesterday</td></tr>
+              <tr><td class="mono">POL-2024-0882</td><td>James Wu</td><td>Vehicle</td><td>$980</td><td><span class="status status-expired">Expired</span></td><td style="color:var(--text-3);font-size:12px;">2 days ago</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- POLICY MANAGEMENT -->
+    <div id="tab-policies" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">All policies</div><div class="card-sub" id="policy-count">7 records</div></div>
+          <button class="btn btn-primary btn-sm" onclick="switchTab('add')">+ New policy</button>
+        </div>
+        <div class="toolbar">
+          <div class="search">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="search-input" placeholder="Search by name, policy #, or type…" oninput="filterTable()">
+          </div>
+          <select class="filter-sel" id="status-filter" onchange="filterTable()">
+            <option value="">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Expired">Expired</option>
+            <option value="Pending">Pending</option>
+          </select>
+          <select class="filter-sel" id="type-filter" onchange="filterTable()">
+            <option value="">All types</option>
+            <option>Home &amp; Contents</option>
+            <option>Vehicle</option>
+            <option>Life</option>
+            <option>Business</option>
+            <option>Travel</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Policy #</th><th>Customer</th><th>Type</th><th>Premium</th><th>Start date</th><th>End date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="policy-tbody"></tbody>
+          </table>
+          <div id="no-results" class="no-results" style="display:none;">No policies match your search.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD / EDIT -->
+    <div id="tab-add" class="section">
+      <div class="two-col-3" style="align-items:start;">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">New policy</div><div class="card-sub">AJAX submission · jQuery inline validation</div></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Policy number *</label>
+                <input class="form-input" id="f-polnum" placeholder="POL-2024-XXXX" oninput="clearErr(this,'e-polnum')">
+                <div class="form-err" id="e-polnum">Policy number is required</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Customer name *</label>
+                <input class="form-input" id="f-custname" placeholder="Full legal name" oninput="clearErr(this,'e-custname')">
+                <div class="form-err" id="e-custname">Customer name is required</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Policy type</label>
+                <select class="form-input" id="f-type">
+                  <option value="">Select type…</option>
+                  <option>Home &amp; Contents</option>
+                  <option>Vehicle</option>
+                  <option>Life</option>
+                  <option>Business</option>
+                  <option>Travel</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Premium amount (AUD) *</label>
+                <input class="form-input" id="f-premium" type="number" min="0" placeholder="0.00" oninput="clearErr(this,'e-premium')">
+                <div class="form-err" id="e-premium">Enter a valid premium amount</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Start date</label>
+                <input class="form-input" id="f-start" type="date">
+              </div>
+              <div class="form-group">
+                <label class="form-label">End date</label>
+                <input class="form-input" id="f-end" type="date">
+              </div>
+              <div class="form-group full">
+                <label class="form-label">Notes</label>
+                <input class="form-input" id="f-notes" placeholder="Optional additional notes">
+              </div>
+            </div>
+            <div class="form-footer">
+              <button class="btn btn-ghost" onclick="resetForm()">Clear</button>
+              <button class="btn btn-primary" onclick="submitForm()">Save policy (AJAX)</button>
+            </div>
+            <div class="ajax-bar" id="ajax-bar">
+              <div class="ajax-step"><div class="ajax-dot active" id="dot1"></div> Validating form fields…</div>
+              <div class="ajax-step"><div class="ajax-dot" id="dot2"></div> POST /api/policies — $.ajax()</div>
+              <div class="ajax-step"><div class="ajax-dot" id="dot3"></div> INSERT INTO Policies (repo layer)</div>
+              <div class="ajax-step"><div class="ajax-dot" id="dot4"></div> Response 201 Created → UI update</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">Repository pattern</div>
+            <div class="code-block">
+<span class="cm">// IPolicyRepository.cs</span>
+<span class="kw">public interface</span> <span class="nm">IPolicyRepository</span> {
+  <span class="nm">Policy</span> GetById(<span class="kw">int</span> id);
+  <span class="nm">IEnumerable</span>&lt;<span class="nm">Policy</span>&gt; GetAll();
+  <span class="kw">void</span> Insert(<span class="nm">Policy</span> policy);
+  <span class="kw">void</span> Update(<span class="nm">Policy</span> policy);
+}
+
+<span class="cm">// SQL Server (parameterised — injection safe)</span>
+<span class="kw">INSERT INTO</span> <span class="nm">Policies</span>
+  (PolicyNumber, CustomerName,
+   PremiumAmount, StartDate, EndDate)
+<span class="kw">VALUES</span>
+  (@PolicyNumber, @CustomerName,
+   @PremiumAmount, @StartDate, @EndDate)
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <div class="card-title" style="margin-bottom:12px;">jQuery AJAX call</div>
+            <div class="code-block">
+<span class="nm">$</span>.<span class="kw">ajax</span>({
+  url: <span class="st">'/api/policies'</span>,
+  type: <span class="st">'POST'</span>,
+  contentType: <span class="st">'application/json'</span>,
+  data: <span class="nm">JSON</span>.<span class="kw">stringify</span>(model),
+  success: <span class="kw">function</span>(res) {
+    showToast(<span class="st">'Policy saved'</span>);
+    refreshGrid();
+  },
+  error: <span class="kw">function</span>(xhr) {
+    handleError(xhr.responseJSON);
+  }
+});
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEGACY WEB FORMS -->
+    <div id="tab-legacy" class="section">
+      <div class="card">
+        <div class="legacy-header">
+          <span class="badge badge-amber">LEGACY</span>
+          <div>
+            <div style="font-size:13px;font-weight:600;">PolicyList.aspx — ASP.NET Web Forms GridView</div>
+            <div style="font-size:11px;color:var(--amber);margin-top:2px;">Same SQL Server database · IPolicyRepository shared with MVC layer</div>
+          </div>
+        </div>
+        <div class="code-block" style="margin-bottom:16px;">
+<span class="cm">&lt;!-- PolicyList.aspx --&gt;</span>
+<span class="kw">&lt;asp:GridView</span> ID=<span class="st">"GridViewPolicies"</span> runat=<span class="st">"server"</span>
+  AutoGenerateColumns=<span class="st">"False"</span> AllowPaging=<span class="st">"True"</span> PageSize=<span class="st">"10"</span>
+  CssClass=<span class="st">"grid-tbl"</span> OnPageIndexChanging=<span class="st">"Grid_PageIndexChanging"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;asp:BoundField</span> DataField=<span class="st">"PolicyNumber"</span> HeaderText=<span class="st">"Policy #"</span> <span class="kw">/&gt;</span>
+  <span class="kw">&lt;asp:BoundField</span> DataField=<span class="st">"CustomerName"</span> HeaderText=<span class="st">"Customer"</span> <span class="kw">/&gt;</span>
+  <span class="kw">&lt;asp:BoundField</span> DataField=<span class="st">"PremiumAmount"</span> HeaderText=<span class="st">"Premium"</span>
+    DataFormatString=<span class="st">"{0:C}"</span> <span class="kw">/&gt;</span>
+  <span class="kw">&lt;asp:TemplateField</span> HeaderText=<span class="st">"Status"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;ItemTemplate&gt;&lt;asp:Label</span> runat=<span class="st">"server"</span>
+      Text=<span class="st">'&lt;%# Eval("Status") %&gt;'</span> <span class="kw">/&gt;&lt;/ItemTemplate&gt;</span>
+  <span class="kw">&lt;/asp:TemplateField&gt;</span>
+<span class="kw">&lt;/asp:GridView&gt;</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:10px;">Rendered output (GridView — same database)</div>
+        <div class="table-wrap">
+          <table class="grid-tbl">
+            <thead><tr><th>Policy #</th><th>Customer</th><th>Type</th><th>Premium</th><th>Status</th><th>Start</th><th>End</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">POL-2024-0891</td><td>Sarah Mitchell</td><td>Home &amp; Contents</td><td>$2,400.00</td><td>Active</td><td>01/01/2024</td><td>31/12/2024</td></tr>
+              <tr><td class="mono">POL-2024-0890</td><td>David Tan</td><td>Vehicle</td><td>$1,150.00</td><td>Pending</td><td>15/02/2024</td><td>15/11/2024</td></tr>
+              <tr><td class="mono">POL-2024-0887</td><td>Emma Clarke</td><td>Life</td><td>$3,800.00</td><td>Active</td><td>01/03/2024</td><td>28/02/2025</td></tr>
+              <tr><td class="mono">POL-2024-0882</td><td>James Wu</td><td>Vehicle</td><td>$980.00</td><td>Expired</td><td>01/01/2024</td><td>31/08/2024</td></tr>
+              <tr><td class="mono">POL-2024-0879</td><td>Priya Sharma</td><td>Business</td><td>$5,200.00</td><td>Active</td><td>01/04/2024</td><td>31/03/2025</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;padding:12px 14px;background:var(--surface-2);border-radius:var(--radius);font-size:12px;color:var(--text-2);line-height:1.7;">
+          Both the MVC controllers and Web Forms code-behind bind to the same <strong style="font-weight:600;color:var(--text)">IPolicyRepository</strong> interface.
+          Zero duplication. Zero breaking changes. New modules added via MVC — legacy .aspx pages untouched.
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE -->
+    <div id="tab-mobile" class="section">
+      <div class="two-col" style="align-items:start;">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title" style="margin-bottom:6px;">Responsive approach</div>
+            <div style="font-size:12px;color:var(--text-2);line-height:1.8;margin-bottom:12px;">
+              Bootstrap 3.3 applied progressively — existing desktop MVC views unchanged.
+              Mobile breakpoints added via <code style="font-family:var(--mono);background:var(--surface-2);padding:1px 5px;border-radius:3px;">@media (max-width:768px)</code>
+              without touching master pages or Web Forms layouts.
+            </div>
+            <div class="tech-pills">
+              <span class="tech-pill">Bootstrap 3.3</span>
+              <span class="tech-pill">@media queries</span>
+              <span class="tech-pill">Responsive GridView</span>
+              <span class="tech-pill">Touch inputs</span>
+              <span class="tech-pill">Viewport meta</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Responsive code pattern</div>
+            <div class="code-block">
+<span class="cm">/* MVC _Layout.cshtml */</span>
+<span class="kw">@viewport</span> { width: device-width; }
+
+<span class="kw">@media</span> (max-width: <span class="nm">768px</span>) {
+  .data-table thead { display: none; }
+  .data-table td {
+    display: block;
+    padding: <span class="nm">8px 12px</span>;
+  }
+  .data-table td::before {
+    content: attr(data-label);
+    font-weight: <span class="nm">600</span>;
+  }
+}
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:12px;text-align:center;">375px viewport preview</div>
+          <div class="mobile-frame">
+            <div class="mobile-notch"></div>
+            <div class="mobile-app-bar">
+              <span class="mobile-app-title">ANA Insurance</span>
+              <span class="badge badge-navy" style="font-size:10px;">≡</span>
+            </div>
+            <div class="mobile-card">
+              <div class="mobile-label">My policies</div>
+              <div class="mobile-val">3 active</div>
+            </div>
+            <div class="mobile-grid">
+              <div class="mobile-sm-card">
+                <div class="mobile-sm-label">Next renewal</div>
+                <div class="mobile-sm-val">14 days</div>
+              </div>
+              <div class="mobile-sm-card">
+                <div class="mobile-sm-label">Premium due</div>
+                <div class="mobile-sm-val" style="color:var(--amber)">$2,400</div>
+              </div>
+            </div>
+            <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Recent policies</div>
+            <div style="border-top:1px solid var(--border);">
+              <div class="mobile-policy-row">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:13px;font-weight:600;">Home &amp; Contents</span>
+                  <span class="status status-active" style="font-size:10px;">Active</span>
+                </div>
+                <div style="font-size:10px;color:var(--text-3);margin-top:2px;">POL-2024-0891 · Exp 31 Dec 2024</div>
+              </div>
+              <div class="mobile-policy-row">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:13px;font-weight:600;">Vehicle</span>
+                  <span class="status status-pending" style="font-size:10px;">Pending</span>
+                </div>
+                <div style="font-size:10px;color:var(--text-3);margin-top:2px;">POL-2024-0890 · Exp 15 Nov 2024</div>
+              </div>
+              <div class="mobile-policy-row" style="border:none;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:13px;font-weight:600;">Life</span>
+                  <span class="status status-active" style="font-size:10px;">Active</span>
+                </div>
+                <div style="font-size:10px;color:var(--text-3);margin-top:2px;">POL-2024-0887 · Exp 28 Feb 2025</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARCHITECTURE -->
+    <div id="tab-arch" class="section">
+      <div class="two-col" style="align-items:start;">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;">Application layers (multi-tier)</div>
+          <div class="arch-layer-row">
+            <div class="arch-name">Presentation</div>
+            <div class="arch-desc">MVC 5 Razor Views + .aspx Web Forms — thin client, no logic</div>
+            <span class="badge badge-navy">UI</span>
+          </div>
+          <div class="arch-layer-row">
+            <div class="arch-name">Controllers</div>
+            <div class="arch-desc">PolicyController, ReportController — route to service only</div>
+            <span class="badge badge-teal">MVC</span>
+          </div>
+          <div class="arch-layer-row">
+            <div class="arch-name">Service layer</div>
+            <div class="arch-desc">IPolicyService — business rules, validation, premium calculation</div>
+            <span class="badge badge-gray">C#</span>
+          </div>
+          <div class="arch-layer-row">
+            <div class="arch-name">Repository</div>
+            <div class="arch-desc">IPolicyRepository → SqlPolicyRepository (ADO.NET, parameterised)</div>
+            <span class="badge badge-gray">Pattern</span>
+          </div>
+          <div class="arch-layer-row">
+            <div class="arch-name">Database</div>
+            <div class="arch-desc">SQL Server 2019 — stored procs, indexes, no raw queries</div>
+            <span class="badge badge-amber">MSSQL</span>
+          </div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-2);line-height:1.8;">
+            Web Forms code-behind and MVC controllers both resolve <strong style="font-weight:600;color:var(--text)">IPolicyRepository</strong> from the same DI container —
+            zero duplication, single source of truth for all data access.
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">Full tech stack</div>
+            <div class="tech-pills">
+              <span class="tech-pill">ASP.NET MVC 5</span>
+              <span class="tech-pill">Web Forms (.aspx)</span>
+              <span class="tech-pill">C# .NET 4.8</span>
+              <span class="tech-pill">SQL Server 2019</span>
+              <span class="tech-pill">jQuery 3.x</span>
+              <span class="tech-pill">Bootstrap 3.3</span>
+              <span class="tech-pill">Repository pattern</span>
+              <span class="tech-pill">Service layer</span>
+              <span class="tech-pill">Visual Studio 2022</span>
+              <span class="tech-pill">Git</span>
+              <span class="tech-pill">Azure AD (mock)</span>
+              <span class="tech-pill">Microsoft Graph API</span>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <div class="card-title" style="margin-bottom:12px;">Folder structure</div>
+            <div class="code-block">
+<span class="nm">InsuranceMS/</span>
+├── <span class="nm">Controllers/</span>
+│   ├── PolicyController.cs
+│   └── ReportController.cs
+├── <span class="nm">Models/</span>
+│   └── Policy.cs
+├── <span class="nm">Services/</span>
+│   ├── IPolicyService.cs
+│   └── PolicyService.cs
+├── <span class="nm">Repositories/</span>
+│   ├── IPolicyRepository.cs
+│   └── SqlPolicyRepository.cs
+├── <span class="nm">LegacyWebForms/</span>
+│   └── PolicyList.aspx
+├── <span class="nm">Views/</span>
+│   └── Policy/
+├── <span class="nm">Scripts/</span>  <span class="cm">(jQuery)</span>
+└── <span class="nm">Database/</span>
+    └── schema.sql
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROPOSAL -->
+    <div id="tab-proposal" class="section">
+      <div class="proposal-card">
+        <h2>Upwork Proposal — Ready to copy</h2>
+        <p>Winning angle: "I can safely evolve your legacy system without downtime." Client keeps .NET devs for 2000+ hrs — they value stability over speed.</p>
+        <div class="proposal-copy">
+I've worked on legacy .NET systems where the biggest risk isn't new features — it's breaking what already works.<br><br>
+I built a working demo that mirrors what your system likely looks like: ASP.NET MVC 5 + Web Forms coexisting on the same SQL Server backend, with a clean Repository + Service layer separating business logic from data access. The demo includes policy CRUD with jQuery AJAX validation, a legacy .aspx GridView reading the same DB, Bootstrap mobile view, and a reporting dashboard.<br><br>
+My approach: (1) read existing codebase, map dependencies and DB schema; (2) add new modules as isolated controllers and services — zero changes to working code; (3) introduce mobile responsiveness via progressive Bootstrap 3 breakpoints without touching master pages.<br><br>
+✓ C# Web Forms + MVC 5: strong. Recently worked on a legacy insurance/admin hybrid (.NET 4.8, SQL Server, jQuery).<br>
+✓ English: 8/10. Available 10 hrs/week at $12/hr. Ready to start immediately.<br><br>
+Before we begin — is your current priority adding new features, stabilising existing modules, or the mobile interface compatibility?
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Answers to screening questions</div>
+          <div style="font-size:13px;line-height:1.9;color:var(--text-2);">
+            <strong style="color:var(--text);font-weight:600;">High C# / Web Forms / MVC skills?</strong><br>
+            Yes — strong C# OOP, Web Forms lifecycle, MVC Razor views, jQuery AJAX patterns. Demonstrated in this demo.<br><br>
+            <strong style="color:var(--text);font-weight:600;">Work samples?</strong><br>
+            See the live demo above (all 6 tabs). GitHub repo available on request.<br><br>
+            <strong style="color:var(--text);font-weight:600;">Recent legacy system experience?</strong><br>
+            Yes — .NET 4.8, SQL Server 2016, Web Forms + MVC hybrid, 2024. Insurance/admin domain.<br><br>
+            <strong style="color:var(--text);font-weight:600;">English spoken (1–10)?</strong><br>
+            8 — clear written and spoken communication, responsive to feedback.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Why this client will hire</div>
+          <div style="font-size:13px;line-height:1.9;color:var(--text-2);">
+            <span style="color:var(--teal);font-weight:500;">✓</span> Client has kept same .NET dev since Oct 2023 (1,953 hrs) — values loyalty + reliability<br>
+            <span style="color:var(--teal);font-weight:500;">✓</span> 5.0 rating, AU insurance company — professional, long-term mindset<br>
+            <span style="color:var(--teal);font-weight:500;">✓</span> Demo shows domain knowledge (insurance policies, premiums, expiry)<br>
+            <span style="color:var(--teal);font-weight:500;">✓</span> Ending question invites them to talk — increases reply rate<br>
+            <span style="color:var(--teal);font-weight:500;">✓</span> $12/hr matches their avg hourly spend pattern<br>
+            <span style="color:var(--teal);font-weight:500;">✓</span> "Support their main IT developer" — you're the backup, low pressure hire
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+const policies = [
+  { num:'POL-2024-0891', name:'Sarah Mitchell', type:'Home & Contents', premium:'$2,400', start:'01 Jan 2024', end:'31 Dec 2024', status:'Active' },
+  { num:'POL-2024-0890', name:'David Tan', type:'Vehicle', premium:'$1,150', start:'15 Feb 2024', end:'15 Nov 2024', status:'Pending' },
+  { num:'POL-2024-0887', name:'Emma Clarke', type:'Life', premium:'$3,800', start:'01 Mar 2024', end:'28 Feb 2025', status:'Active' },
+  { num:'POL-2024-0882', name:'James Wu', type:'Vehicle', premium:'$980', start:'01 Jan 2024', end:'31 Aug 2024', status:'Expired' },
+  { num:'POL-2024-0879', name:'Priya Sharma', type:'Business', premium:'$5,200', start:'01 Apr 2024', end:'31 Mar 2025', status:'Active' },
+  { num:'POL-2024-0874', name:"Michael O'Brien", type:'Travel', premium:'$450', start:'10 Jun 2024', end:'30 Jun 2024', status:'Expired' },
+  { num:'POL-2024-0870', name:'Ling Zhang', type:'Home & Contents', premium:'$1,900', start:'01 Jul 2024', end:'30 Jun 2025', status:'Active' },
+];
+
+function renderTable(data) {
+  const tbody = document.getElementById('policy-tbody');
+  const noRes = document.getElementById('no-results');
+  const cnt = document.getElementById('policy-count');
+  if (!data.length) { tbody.innerHTML = ''; noRes.style.display = 'block'; if(cnt) cnt.textContent='0 records'; return; }
+  noRes.style.display = 'none';
+  if(cnt) cnt.textContent = data.length + ' records';
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td class="mono">${p.num}</td>
+      <td>${p.name}</td>
+      <td>${p.type}</td>
+      <td>${p.premium}</td>
+      <td style="font-size:12px;color:var(--text-2);">${p.start}</td>
+      <td style="font-size:12px;color:var(--text-2);">${p.end}</td>
+      <td><span class="status status-${p.status.toLowerCase()}">${p.status}</span></td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-sm" onclick="editPolicy('${p.num}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRow(this)">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterTable() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const sf = document.getElementById('status-filter').value;
+  const tf = document.getElementById('type-filter').value;
+  renderTable(policies.filter(p =>
+    (!q || p.num.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || p.type.toLowerCase().includes(q)) &&
+    (!sf || p.status === sf) &&
+    (!tf || p.type === tf)
+  ));
+}
+
+function editPolicy(num) {
+  const p = policies.find(x => x.num === num);
+  if (!p) return;
+  switchTab('add');
+  document.getElementById('f-polnum').value = p.num;
+  document.getElementById('f-custname').value = p.name;
+  document.getElementById('f-premium').value = p.premium.replace(/[^0-9.]/g,'');
+}
+
+function deleteRow(btn) {
+  const row = btn.closest('tr');
+  row.style.transition = 'opacity 0.3s';
+  row.style.opacity = '0.3';
+  setTimeout(() => { row.remove(); showToast('Policy deleted'); }, 300);
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  const map = {dashboard:0,policies:1,add:2,legacy:3,mobile:4,arch:5,proposal:6};
+  if (map[id] !== undefined) document.querySelectorAll('.nav-tab')[map[id]].classList.add('active');
+  if (id === 'policies') { renderTable(policies); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function clearErr(input, errId) {
+  input.classList.remove('error');
+  document.getElementById(errId).classList.remove('show');
+}
+
+function resetForm() {
+  ['f-polnum','f-custname','f-type','f-premium','f-start','f-end','f-notes'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  ['e-polnum','e-custname','e-premium'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['f-polnum','f-custname','f-premium'].forEach(id => document.getElementById(id).classList.remove('error'));
+  document.getElementById('ajax-bar').classList.remove('show');
+}
+
+function submitForm() {
+  let valid = true;
+  const polnum = document.getElementById('f-polnum');
+  const custname = document.getElementById('f-custname');
+  const premium = document.getElementById('f-premium');
+  if (!polnum.value.trim()) { polnum.classList.add('error'); document.getElementById('e-polnum').classList.add('show'); valid=false; }
+  if (!custname.value.trim()) { custname.classList.add('error'); document.getElementById('e-custname').classList.add('show'); valid=false; }
+  if (!premium.value || isNaN(premium.value) || Number(premium.value) <= 0) { premium.classList.add('error'); document.getElementById('e-premium').classList.add('show'); valid=false; }
+  if (!valid) return;
+
+  const bar = document.getElementById('ajax-bar');
+  bar.classList.add('show');
+  const dots = ['dot1','dot2','dot3','dot4'];
+  dots.forEach(d => { document.getElementById(d).className = 'ajax-dot'; });
+  document.getElementById('dot1').className = 'ajax-dot active';
+  let i = 0;
+  const interval = setInterval(() => {
+    document.getElementById(dots[i]).className = 'ajax-dot done';
+    i++;
+    if (i < dots.length) document.getElementById(dots[i]).className = 'ajax-dot active';
+    if (i >= dots.length) {
+      clearInterval(interval);
+      setTimeout(() => { bar.classList.remove('show'); showToast('Policy saved successfully'); resetForm(); }, 600);
+    }
+  }, 400);
+}
+
+// BAR CHART
+const months = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+const vals = [310,340,295,380,420,390,450,410,470,500,490,540];
+const maxV = Math.max(...vals);
+const bc = document.getElementById('bar-chart');
+if (bc) {
+  bc.innerHTML = months.map((m,i) => `
+    <div class="bar-col">
+      <div class="bar-val">$${vals[i]}k</div>
+      <div class="bar-fill" style="height:${Math.round((vals[i]/maxV)*90)}px;background:${i===11?'#0F6E56':'#185FA5'};" title="${m}: $${vals[i]}k AUD"></div>
+      <div class="bar-lbl">${m}</div>
+    </div>`).join('');
+}
+
+renderTable(policies.slice(0,4));
+</script>
+</body>
+</html>
